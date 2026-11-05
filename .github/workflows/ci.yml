@@ -123,3 +123,27 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - run: pnpm run build:competition-side:cdn
+
+  notify-release-success:
+    needs: [validate, build-and-upload-release, build-and-upload-release-cs]
+    if: success() && github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions: {}
+    env:
+      MEOWPUSH_KEY: ${{ secrets.MEOWPUSH_KEY }}
+    steps:
+      - name: Notify release success
+        if: env.MEOWPUSH_KEY != ''
+        continue-on-error: true
+        uses: azurdream/meowpush-gh-actions@v1
+        with:
+          key: ${{ env.MEOWPUSH_KEY }}
+          title: OJ3 前端正式发布成功
+          body: |
+            仓库：${{ github.repository }}
+            分支：${{ github.ref_name }}
+            校验、普通端和竞赛端 CDN 上传均已完成。
+            提交：${{ github.sha }}
+            触发者：${{ github.actor }}
+          url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          group: onlinejudge3-fe-release

@@ -81,6 +81,12 @@ pnpm run build
 pnpm run build:competition-side
 ```
 
+### CI 发布通知
+
+CI 使用 [MeowPush GitHub Action](https://github.com/azurdream/meowpush-gh-actions) 发送正式发布成功通知。请在仓库的 Settings → Secrets and variables → Actions 中配置 `MEOWPUSH_KEY`，值为 MeowPush 应用推送 Key，并在 MeowPush 中为该应用选择接收设备或群组。
+
+仅 push 到 `master`，且校验、普通端和竞赛端 CDN 上传全部成功后发送一次通知，点击通知可打开对应的 GitHub Actions 运行记录。PR、`release/*` 分支以及失败、取消或跳过的发布不会发送通知；未配置 `MEOWPUSH_KEY` 时跳过通知，通知发送失败也不会影响发布结果。
+
 ## 开发指导
 
 ### 组件和页面开发

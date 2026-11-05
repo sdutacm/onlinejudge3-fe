@@ -1191,6 +1191,48 @@ ul {
 
 // Ranklist
 
+.ant-card.list-card.ranklist-card {
+  // Keep the page as the sticky header's scroll container. Horizontal and
+  // paginated vertical scrolling remain inside the table body.
+  &,
+  .ant-card-body .ranklist,
+  .ant-table-scroll,
+  .ant-table-fixed-left {
+    overflow: visible;
+  }
+
+  .ant-table .ant-table-header {
+    position: sticky;
+    top: @header-height;
+    z-index: 2;
+    overflow: hidden;
+    padding-bottom: 0;
+    margin-bottom: 0;
+  }
+
+  .ant-table-fixed-left .ant-table-header {
+    z-index: 3;
+  }
+
+  table {
+    // The separate header and body must use the same column widths in Show All.
+    table-layout: fixed;
+  }
+
+  .ant-table-fixed-left {
+    width: var(--ranklist-fixed-width);
+
+    .ant-table-body-outer {
+      // Clip the fixed body's scrollbar without clipping its sticky header.
+      overflow: hidden;
+    }
+
+    table {
+      width: var(--ranklist-fixed-width);
+    }
+  }
+}
+
 .ranklist {
   .ant-table,
   .ant-table-middle {

@@ -204,6 +204,7 @@ class Ranklist extends React.Component<Props, State> {
     if (!data || !problemNum) {
       return null;
     }
+    const hasRatingDelta = data.some((row) => row.user && row.user.newRating);
     const problemIndex = Array(problemNum)
       .fill(undefined)
       .map((value, index) => index);
@@ -215,7 +216,12 @@ class Ranklist extends React.Component<Props, State> {
       time: 55,
       stat: 60,
     };
-    const infoWidth = width.rank + width.user + width.solved + width.time;
+    const infoWidth =
+      width.rank +
+      width.user +
+      width.solved +
+      width.time +
+      (rating && hasRatingDelta ? width.delta : 0);
     const widthSum = infoWidth + width.stat * problemNum;
 
     // f**k
@@ -253,9 +259,6 @@ class Ranklist extends React.Component<Props, State> {
         }
       }
     }
-    const hasRatingDelta = ranklist.some((row) => {
-      return row.user && row.user.newRating;
-    });
 
     return (
       <div>
@@ -265,8 +268,10 @@ class Ranklist extends React.Component<Props, State> {
             `${record._self ? '_self' : record.user && record.user.userId}`
           }
           loading={loading}
+          useFixedHeader
           // pagination={false}
           className={classNames('ranklist', { 'hide-pagination': showAll })}
+          style={{ '--ranklist-fixed-width': `${infoWidth}px` } as React.CSSProperties}
           rowClassName={(record) => (record._self ? 'self-rank-row' : '')}
           scroll={{
             x: contentWidth < widthSum ? widthSum : undefined,

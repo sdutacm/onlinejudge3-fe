@@ -220,7 +220,7 @@ class ContestRanklist extends React.Component<Props, State> {
                 </p>
                 {detail.ended && isRating && this.renderRatingProgress()}
               </Card>
-              <Card bordered={false} className="list-card">
+              <Card bordered={false} className="list-card ranklist-card">
                 <Ranklist
                   id={id}
                   data={ranklist}

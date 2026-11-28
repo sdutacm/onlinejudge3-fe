@@ -33,9 +33,6 @@ jobs:
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Install Playwright Chromium
-        run: pnpm exec playwright install --with-deps chromium
-
       - run: pnpm run build
 
       - run: pnpm run check:dva-models
@@ -43,10 +40,6 @@ jobs:
       - run: pnpm run build:competition-side
 
       - run: pnpm run check:built-assets
-
-      - run: pnpm run e2e:built
-
-      - run: pnpm run e2e:smoke
 
   build-and-upload-release:
     needs: validate

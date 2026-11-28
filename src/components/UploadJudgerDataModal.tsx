@@ -126,6 +126,8 @@ class UploadJudgerDataModal extends React.Component<Props, State> {
               fileList: [],
             });
           }, constants.modalAnimationDurationFade);
+        } catch {
+          // Dva's global onError handler already reports rejected effects.
         } finally {
           this.setState({
             loading: false,

@@ -157,3 +157,41 @@ test('admin list pages render with admin session', async ({ page }) => {
   expect(monitor.apiCalls).toContain('/getUserList');
   expectHealthyRoute(monitor, 'p__admin__users');
 });
+
+test('data archive upload reports a network error once and clears loading', async ({ page }) => {
+  const monitor = await setupMockApi(page, { session: 'admin' });
+  await page.route('**/api/getJudgerDataFile', (route) =>
+    route.fulfill({ json: { success: true, data: { files: [] } } }),
+  );
+  await page.route('**/api/prepareJudgerDataUpdate', (route) =>
+    route.fulfill({ json: { success: true } }),
+  );
+
+  await page.goto('/onlinejudge3/admin/problems/1000/data');
+  await page.getByRole('button', { name: 'Upload Archive' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Upload Data Archive' });
+  const submit = dialog.getByRole('button', { name: 'Submit' });
+  await dialog.locator('input[type="file"]').setInputFiles({
+    name: 'data.zip',
+    mimeType: 'application/zip',
+    buffer: Buffer.from('archive fixture'),
+  });
+  await page.route('**/api/uploadJudgerData', async (route) => {
+    await expect(submit).toHaveClass(/ant-btn-loading/);
+    await route.abort('connectionreset');
+  });
+
+  const uploadFailed = page.waitForEvent('requestfailed', {
+    predicate: (request) => request.url().endsWith('/api/uploadJudgerData'),
+  });
+  await submit.click();
+  await uploadFailed;
+
+  await expect(submit).not.toHaveClass(/ant-btn-loading/);
+  const errors = page.locator('.ant-message-error');
+  await expect(errors).toHaveCount(1);
+  await expect(errors).toHaveText('Network Error');
+  await expect(dialog).toBeVisible();
+  await expect(submit).toBeEnabled();
+  expect(monitor.pageErrors).toEqual([]);
+});

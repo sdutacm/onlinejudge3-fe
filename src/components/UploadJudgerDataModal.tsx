@@ -163,6 +163,7 @@ class UploadJudgerDataModal extends React.Component<Props, State> {
           onOk={this.handleOk}
           onCancel={this.handleHideModel}
           okButtonProps={{ disabled: !fileList[0] }}
+          maskClosable={false}
         >
           <Form layout="vertical" hideRequiredMark={true}>
             <Form.Item label="Data Archive">
